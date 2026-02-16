@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тапалка: жми на бургер!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            text-align: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        .burger {
+            font-size: 5em;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s, filter 0.2s;
+        }
+
+        .burger:hover {
+            filter: brightness(0.9);
+        }
+
+        .burger:active {
+            transform: scale(0.95);
+        }
+
+        .score {
+            margin: 30px 0;
+            font-size: 1.8em;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .upgrade-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .upgrade-btn:hover {
+            background: #219653;
+        }
+
+        .info {
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Тапалка: Бургер-мания!</h1>
+        <div class="burger" id="burger">🍔</div>
+        <div class="score" id="score">Очки: 0</div>
+
+        <button class="upgrade-btn" id="upgrade-click">
+            Ускорить клик (+1 очко за тап) — стоимость: 10 очков
+        </button>
+        <button class="upgrade-btn" id="auto-clicker">
+            Автокликер (1 очко/сек) — стоимость: 50 очков
+        </button>
+
+        <div class="info">
+            Нажми на бургер, чтобы зарабатывать очки!<br>
+            Цена улучшений растёт с каждой покупкой.
+        </div>
+    </div>
+
+    <script>
+        // Основные переменные игры
+        let score = 0;
+        let clickValue = 1;
+        let autoClickerLevel = 0;
+        let clickUpgradeLevel = 0;
+
+        // Элементы DOM
+        const burger = document.getElementById('burger');
+        const scoreDisplay = document.getElementById('score');
+        const upgradeClickBtn = document.getElementById('upgrade-click');
+        const autoClickerBtn = document.getElementById('auto-clicker');
+
+        // Обновление счёта и кнопок
+        function updateUI() {
+            scoreDisplay.textContent = `Очки: ${score}`;
+            
+            const clickCost = 10 * (clickUpgradeLevel + 1);
+            upgradeClickBtn.textContent = 
+                `Ускорить клик (+1 очко за тап) — стоимость: ${clickCost} очков`;
+
+            const autoCost = 50 * (autoClickerLevel + 1);
+            autoClickerBtn.textContent =
+                `Автокликер (1 очко/сек) — стоимость: ${autoCost} очков`;
+        }
+
+        // Обработка клика по бургеру
+        burger.addEventListener('click', () => {
+            score += clickValue;
+            updateUI();
+        });
+
+        // Улучшение: увеличить очки за клик
+        upgradeClickBtn.addEventListener('click', () => {
+            const cost = 10 * (clickUpgradeLevel + 1);
+            if (score >= cost) {
+                score -= cost;
+                clickValue += 1;
+                clickUpgradeLevel += 1;
+                updateUI();
+                alert(`Отлично! Теперь ты получаешь ${clickValue} очко за клик.\n` +
+                      `Следующий апгрейд будет стоить ${10 * (clickUpgradeLevel + 1)} очков.`);
+            } else {
+                alert(`Не хватает очков! Нужно ${cost}, а у тебя ${score}.`);
+            }
+        });
+
+        // Улучшение: автокликер
+        autoClickerBtn.addEventListener('click', () => {
+            const cost = 50 * (autoClickerLevel + 1);
+            if (score >= cost) {
+                score -= cost;
+                autoClickerLevel += 1;
+                updateUI();
+
+                // Запускаем автокликер (1 очко в секунду)
+                setInterval(() => {
+                    score++;
+                    updateUI();
+                }, 1000);
+
+                alert(`Автокликер ${autoClickerLevel}-го уровня активирован!\n` +
+                      `Ты получаешь 1 очко каждую секунду.\n` +
+                      `Следующий автокликер будет стоить ${50 * (autoClickerLevel + 1)} очков.`);
+            } else {
+                alert(`Не хватает очков! Нужно ${cost}, а у тебя ${score}.`);
+            }
+        });
+
+        // Инициализация интерфейса
+        updateUI();
+    </script>
+</body>
+</html>
